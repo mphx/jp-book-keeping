@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="日本記帳" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>日本旅遊記帳掃描</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 頂部狀態列 -->
+    <header class="topbar">
+      <div class="topbar-title">🇯🇵 日本記帳</div>
+      <div class="topbar-status">
+        <span id="networkBadge" class="badge badge-online">連線中</span>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="main-content">
+      <!-- 分頁 1：掃描 -->
+      <section id="tab-scan" class="tab-panel active">
+        <div class="camera-container">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div id="cameraFlash" class="camera-flash"></div>
+          <div class="camera-guide">
+            <span>將收據對準框內，直接點下方支付方式</span>
+          </div>
+          <div id="cameraFallback" class="camera-fallback hidden">
+            <p>無法直接開啟即時相機</p>
+            <button id="fallbackCaptureBtn" class="btn btn-secondary">使用系統相機拍攝（不存相簿）</button>
+          </div>
+          <div class="camera-tools">
+            <button id="pickFileBtn" class="icon-pill" title="從相簿匯入">🖼️ 相簿</button>
+            <button id="manualEntryBtn" class="icon-pill" title="無收據手記">✏️ 無收據手記</button>
+          </div>
+          <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="payment-actions">
+          <button class="pay-btn pay-card" data-method="刷卡円">
+            <span class="pay-label">刷卡円</span>
+            <span class="pay-sub">E 欄</span>
+          </button>
+          <button class="pay-btn pay-cash" data-method="現金円">
+            <span class="pay-label">現金円</span>
+            <span class="pay-sub">F 欄</span>
+          </button>
+          <button class="pay-btn pay-icoca" data-method="icoca">
+            <span class="pay-label">icoca</span>
+            <span class="pay-sub">H 欄</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 分頁 2：待整理（回旅館用） -->
+      <section id="tab-review" class="tab-panel">
+        <div class="review-toolbar">
+          <button id="ocrAllBtn" class="btn btn-secondary btn-sm">🤖 辨識待處理</button>
+          <button id="clearSyncedBtn" class="btn btn-ghost btn-sm">🧹 清除已寫入</button>
+        </div>
+
+        <div id="reviewList" class="review-list"></div>
+
+        <div id="reviewEmpty" class="empty-state hidden">
+          <p>目前沒有待整理的收據</p>
+          <small>白天消費時切到「掃描」拍一下，晚上回旅館再來這裡整理！</small>
+        </div>
+
+        <div id="syncBar" class="sync-bar hidden">
+          <button id="syncAllBtn" class="btn btn-primary btn-block">
+            ⬆️ 一鍵寫入 Google Sheet (<span id="syncCount">0</span> 筆)
+          </button>
+        </div>
+      </section>
+
+      <!-- 分頁 3：設定 -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="settings-card">
+          <h2>API 與 Google Sheet 設定</h2>
+          <p class="hint">設定僅儲存在你的手機瀏覽器本機，不會上傳到任何第三方伺服器。</p>
+
+          <label class="field">
+            <span>Gemini API Key</span>
+            <input id="settingGeminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>Gemini 模型名稱</span>
+            <input id="settingGeminiModel" type="text" value="gemini-2.5-flash" />
+          </label>
+
+          <label class="field">
+            <span>Apps Script 網頁應用程式網址</span>
+            <input id="settingGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+
+          <label class="field">
+            <span>Secret Token（與 Code.gs 一致）</span>
+            <input id="settingSecretToken" type="password" placeholder="your-secret-token" autocomplete="off" />
+          </label>
+
+          <label class="field-checkbox">
+            <input id="settingAutoOcr" type="checkbox" checked />
+            <span>掃描後有網路時自動背景辨識（建議開啟）</span>
+          </label>
+
+          <div class="settings-actions">
+            <button id="saveSettingsBtn" class="btn btn-primary">儲存設定</button>
+            <button id="testSyncTypesBtn" class="btn btn-secondary">測試連線並同步 Type (O3:O20)</button>
+          </div>
+
+          <div id="typePreviewBox" class="type-preview">
+            <strong>目前 Type 清單：</strong>
+            <div id="typePreviewTags" class="tag-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="scan">
+        <span class="nav-icon">📷</span>
+        <span>掃描</span>
+      </button>
+      <button class="nav-btn" data-tab="review">
+        <span class="nav-icon">📝</span>
+        <span>待整理</span>
+        <span id="pendingBadge" class="nav-badge hidden">0</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span>設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 無收據手記 Modal -->
+  <div id="manualModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <h3>無收據快速記帳</h3>
+      <label class="field">
+        <span>日期 (M/D)</span>
+        <input id="manualDate" type="text" placeholder="例如 10/30" />
+      </label>
+      <label class="field">
+        <span>支付方式</span>
+        <select id="manualMethod">
+          <option value="現金円">現金円 (F)</option>
+          <option value="icoca">icoca (H)</option>
+          <option value="刷卡円">刷卡円 (E)</option>
+          <option value="現金NT">現金NT (B)</option>
+          <option value="刷卡NT">刷卡NT (C)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>金額</span>
+        <input id="manualAmount" type="number" inputmode="numeric" placeholder="例如 160" />
+      </label>
+      <label class="field">
+        <span>Type</span>
+        <select id="manualType"></select>
+      </label>
+      <label class="field">
+        <span>內容</span>
+        <input id="manualContent" type="text" placeholder="例如 販賣機 綠茶160" />
+      </label>
+      <div class="modal-actions">
+        <button id="manualCancelBtn" class="btn btn-ghost">取消</button>
+        <button id="manualSaveBtn" class="btn btn-primary">加入待整理</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收據圖片放大檢視 Modal -->
+  <div id="imageModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-image-wrap">
+      <img id="modalImage" alt="收據原圖" />
+      <button id="imageModalClose" class="btn btn-secondary">關閉</button>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

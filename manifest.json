@@ -1,0 +1,18 @@
+{
+  "name": "日本旅遊記帳掃描",
+  "short_name": "日本記帳",
+  "description": "快速掃描日本收據、離線暫存、AI 辨識並寫入 Google Sheet",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
