@@ -170,19 +170,32 @@ html, body {
 }
 
 .payment-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
   background: var(--bg);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
 
+.payment-row {
+  display: grid;
+  gap: 8px;
+}
+
+.payment-row-jpy {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.payment-row-twd {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .pay-btn {
   border: none;
   border-radius: 14px;
-  padding: 14px 8px;
+  padding: 12px 8px;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -193,12 +206,24 @@ html, body {
   transition: transform 0.08s ease;
 }
 
+.pay-btn-sm {
+  padding: 9px 8px;
+  border-radius: 11px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+}
+
 .pay-btn:active {
   transform: scale(0.96);
 }
 
 .pay-label {
   font-size: 16px;
+}
+
+.pay-btn-sm .pay-label {
+  font-size: 14px;
 }
 
 .pay-sub {
@@ -216,6 +241,14 @@ html, body {
 
 .pay-icoca {
   background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+.pay-card-nt {
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+}
+
+.pay-cash-nt {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
 }
 
 /* Review Tab */

@@ -46,18 +46,30 @@
         </div>
 
         <div class="payment-actions">
-          <button class="pay-btn pay-card" data-method="刷卡円">
-            <span class="pay-label">刷卡円</span>
-            <span class="pay-sub">E 欄</span>
-          </button>
-          <button class="pay-btn pay-cash" data-method="現金円">
-            <span class="pay-label">現金円</span>
-            <span class="pay-sub">F 欄</span>
-          </button>
-          <button class="pay-btn pay-icoca" data-method="icoca">
-            <span class="pay-label">icoca</span>
-            <span class="pay-sub">H 欄</span>
-          </button>
+          <div class="payment-row payment-row-jpy">
+            <button class="pay-btn pay-card" data-method="刷卡円">
+              <span class="pay-label">刷卡円</span>
+              <span class="pay-sub">E 欄</span>
+            </button>
+            <button class="pay-btn pay-cash" data-method="現金円">
+              <span class="pay-label">現金円</span>
+              <span class="pay-sub">F 欄</span>
+            </button>
+            <button class="pay-btn pay-icoca" data-method="icoca">
+              <span class="pay-label">icoca</span>
+              <span class="pay-sub">H 欄</span>
+            </button>
+          </div>
+          <div class="payment-row payment-row-twd">
+            <button class="pay-btn pay-btn-sm pay-card-nt" data-method="刷卡NT">
+              <span class="pay-label">刷卡NT</span>
+              <span class="pay-sub">C 欄</span>
+            </button>
+            <button class="pay-btn pay-btn-sm pay-cash-nt" data-method="現金NT">
+              <span class="pay-label">現金NT</span>
+              <span class="pay-sub">B 欄</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -95,7 +107,7 @@
 
           <label class="field">
             <span>Gemini 模型名稱</span>
-            <input id="settingGeminiModel" type="text" value="gemini-2.5-flash" />
+            <input id="settingGeminiModel" type="text" value="gemini-3.5-flash-lite" />
           </label>
 
           <label class="field">

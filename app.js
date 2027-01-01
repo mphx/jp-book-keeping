@@ -82,13 +82,13 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || '{}');
       return {
         geminiKey: saved.geminiKey || '',
-        geminiModel: saved.geminiModel || 'gemini-2.5-flash',
+        geminiModel: saved.geminiModel || 'gemini-3.5-flash-lite',
         gasUrl: saved.gasUrl || '',
         secretToken: saved.secretToken || '',
         autoOcr: saved.autoOcr !== false,
       };
     } catch {
-      return { geminiKey: '', geminiModel: 'gemini-2.5-flash', gasUrl: '', secretToken: '', autoOcr: true };
+      return { geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', gasUrl: '', secretToken: '', autoOcr: true };
     }
   }
 
@@ -242,37 +242,49 @@
       const types = loadTypes();
       const base64Data = entry.imageDataUrl.split(',')[1];
       const prompt = [
-        '你是一個日本旅遊收據記帳助手。請解析這張日本收據圖片，並嚴格輸出 JSON 物件（不要 markdown 區塊）。',
+        '你是一個日本旅遊記帳助手。請解析這張收據或發票圖片（可能是日本收據或台灣發票），並嚴格輸出 JSON 物件（不要 markdown 區塊）。',
         'JSON 欄位定義如下：',
         '- "date": 收據上的日期，格式為 "M/D"（例如 "10/30"），若找不到請回傳空字串 ""',
-        '- "total": 實際支付總金額（整數，日幣），若找不到請回傳 ""',
-        '- "taxRefund": 若為免稅/退稅收據且有明確退稅金額則填整數，否則回傳 ""',
+        '- "total": 實際支付總金額（整數，日幣或台幣皆同），若找不到請回傳 ""',
+        '- "taxRefund": 若為日本免稅/退稅收據且有明確退稅金額則填整數，否則回傳 ""',
         `- "type": 從以下清單中選最合適的一個分類：${types.join('、')}`,
-        '- "content": 單行文字，用半形空格分隔，格式為「店名 品項1 價格 品項2 價格」。品項名稱請保留日文原文（可精簡過長的型號），不要換行。例如：「セブンイレブン おにぎり鮭 160 綾鷹 130」',
+        '- "content": 單行文字，用半形空格分隔，格式為「店名 品項1 價格 品項2 價格」。品項名稱請保留原文（日本收據保留日文、台灣收據保留中文，可精簡過長型號），不要換行。例如：「セブンイレブン おにぎり鮭 160 綾鷹 130」',
       ].join('\n');
 
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        settings.geminiModel || 'gemini-2.5-flash'
+        settings.geminiModel || 'gemini-3.5-flash-lite'
       )}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
 
-      const resp = await fetch(endpoint, {
+      const requestBody = JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: 'image/jpeg', data: base64Data } },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+        },
+      });
+
+      let resp = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: 'image/jpeg', data: base64Data } },
-              ],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          },
-        }),
+        body: requestBody,
       });
+
+      // 遇到 Google 忙碌 (429 / 503) 自動等 2 秒重試一次
+      if (resp.status === 429 || resp.status === 503) {
+        await new Promise((r) => setTimeout(r, 2000));
+        resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: requestBody,
+        });
+      }
 
       if (!resp.ok) {
         const errText = await resp.text();
@@ -772,7 +784,7 @@
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       saveSettings({
         geminiKey: document.getElementById('settingGeminiKey').value.trim(),
-        geminiModel: document.getElementById('settingGeminiModel').value.trim() || 'gemini-2.5-flash',
+        geminiModel: document.getElementById('settingGeminiModel').value.trim() || 'gemini-3.5-flash-lite',
         gasUrl: document.getElementById('settingGasUrl').value.trim(),
         secretToken: document.getElementById('settingSecretToken').value.trim(),
         autoOcr: document.getElementById('settingAutoOcr').checked,
