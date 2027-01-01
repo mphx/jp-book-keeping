@@ -134,22 +134,25 @@ html, body {
   pointer-events: none;
 }
 
-.camera-tools {
+.camera-tools-top {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
+  z-index: 3;
 }
 
 .icon-pill {
   pointer-events: auto;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: #fff;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
@@ -167,21 +170,25 @@ html, body {
   background: #0f172a;
   padding: 24px;
   text-align: center;
+  z-index: 4;
 }
 
-.payment-actions {
+.payment-actions-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
-  flex-shrink: 0;
+  gap: 7px;
+  padding: 12px 10px 10px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.28) 70%, transparent 100%);
+  z-index: 3;
 }
 
 .payment-row {
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .payment-row-jpy {
@@ -193,22 +200,25 @@ html, body {
 }
 
 .pay-btn {
-  border: none;
-  border-radius: 14px;
-  padding: 12px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  padding: 9px 6px;
   color: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   cursor: pointer;
   font-weight: 700;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   transition: transform 0.08s ease;
 }
 
 .pay-btn-sm {
-  padding: 9px 8px;
-  border-radius: 11px;
+  padding: 7px 6px;
+  border-radius: 10px;
   flex-direction: row;
   justify-content: center;
   gap: 6px;
@@ -219,36 +229,36 @@ html, body {
 }
 
 .pay-label {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .pay-btn-sm .pay-label {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .pay-sub {
-  font-size: 11px;
-  opacity: 0.85;
+  font-size: 10px;
+  opacity: 0.9;
 }
 
 .pay-card {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: rgba(37, 99, 235, 0.65);
 }
 
 .pay-cash {
-  background: linear-gradient(135deg, #059669, #047857);
+  background: rgba(5, 150, 105, 0.65);
 }
 
 .pay-icoca {
-  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  background: rgba(220, 38, 38, 0.65);
 }
 
 .pay-card-nt {
-  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  background: rgba(79, 70, 229, 0.62);
 }
 
 .pay-cash-nt {
-  background: linear-gradient(135deg, #0d9488, #0f766e);
+  background: rgba(13, 148, 136, 0.62);
 }
 
 /* Review Tab */

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jp-bookkeeping-v2';
+const CACHE_NAME = 'jp-bookkeeping-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -30,45 +30,42 @@
         <div class="camera-container">
           <video id="cameraVideo" autoplay playsinline muted></video>
           <div id="cameraFlash" class="camera-flash"></div>
-          <div class="camera-guide">
-            <span>將收據對準框內，直接點下方支付方式</span>
+          <div class="camera-tools-top">
+            <button id="pickFileBtn" class="icon-pill" title="從相簿匯入">🖼️ 相簿</button>
+            <button id="manualEntryBtn" class="icon-pill" title="無收據手記">✏️ 無收據</button>
           </div>
           <div id="cameraFallback" class="camera-fallback hidden">
             <p>無法直接開啟即時相機</p>
             <button id="fallbackCaptureBtn" class="btn btn-secondary">使用系統相機拍攝（不存相簿）</button>
           </div>
-          <div class="camera-tools">
-            <button id="pickFileBtn" class="icon-pill" title="從相簿匯入">🖼️ 相簿</button>
-            <button id="manualEntryBtn" class="icon-pill" title="無收據手記">✏️ 無收據手記</button>
-          </div>
           <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <input id="galleryInput" type="file" accept="image/*" class="hidden" />
-        </div>
 
-        <div class="payment-actions">
-          <div class="payment-row payment-row-jpy">
-            <button class="pay-btn pay-card" data-method="刷卡円">
-              <span class="pay-label">刷卡円</span>
-              <span class="pay-sub">E 欄</span>
-            </button>
-            <button class="pay-btn pay-cash" data-method="現金円">
-              <span class="pay-label">現金円</span>
-              <span class="pay-sub">F 欄</span>
-            </button>
-            <button class="pay-btn pay-icoca" data-method="icoca">
-              <span class="pay-label">icoca</span>
-              <span class="pay-sub">H 欄</span>
-            </button>
-          </div>
-          <div class="payment-row payment-row-twd">
-            <button class="pay-btn pay-btn-sm pay-card-nt" data-method="刷卡NT">
-              <span class="pay-label">刷卡NT</span>
-              <span class="pay-sub">C 欄</span>
-            </button>
-            <button class="pay-btn pay-btn-sm pay-cash-nt" data-method="現金NT">
-              <span class="pay-label">現金NT</span>
-              <span class="pay-sub">B 欄</span>
-            </button>
+          <div class="payment-actions-overlay">
+            <div class="payment-row payment-row-jpy">
+              <button class="pay-btn pay-card" data-method="刷卡円">
+                <span class="pay-label">刷卡円</span>
+                <span class="pay-sub">E 欄</span>
+              </button>
+              <button class="pay-btn pay-cash" data-method="現金円">
+                <span class="pay-label">現金円</span>
+                <span class="pay-sub">F 欄</span>
+              </button>
+              <button class="pay-btn pay-icoca" data-method="icoca">
+                <span class="pay-label">icoca</span>
+                <span class="pay-sub">H 欄</span>
+              </button>
+            </div>
+            <div class="payment-row payment-row-twd">
+              <button class="pay-btn pay-btn-sm pay-card-nt" data-method="刷卡NT">
+                <span class="pay-label">刷卡NT</span>
+                <span class="pay-sub">C 欄</span>
+              </button>
+              <button class="pay-btn pay-btn-sm pay-cash-nt" data-method="現金NT">
+                <span class="pay-label">現金NT</span>
+                <span class="pay-sub">B 欄</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
